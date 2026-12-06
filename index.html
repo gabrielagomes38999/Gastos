@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Meus gastos</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{color-scheme:dark;--bg:#000;--sf:#111418;--ink:#f2f5fa;--mut:#8d97a8;--ln:#242b36;--in:#4cc790;--out:#f0768a;--ac:#8c99ff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+
+
+*,*::before,*::after{box-sizing:inherit}
+html{background:var(--bg);scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:560px;margin:0 auto;padding:16px 16px 40px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.top h1{font-size:18px;margin:0;font-weight:650}
+.mes{display:flex;align-items:center;gap:6px}
+.mes button{width:36px;height:36px;border-radius:50%;border:1px solid var(--ln);background:var(--sf)}
+.mes span{min-width:112px;text-align:center;font-weight:600;text-transform:capitalize}
+.saldo{padding:20px 4px 8px}
+.saldo small{color:var(--mut);font-size:14px}
+.saldo b{display:block;font-size:44px;line-height:1.1;letter-spacing:-.02em;font-weight:700}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 22px}
+.duo div{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:12px 14px}
+.duo small{color:var(--mut);display:block;font-size:13px}
+.duo b{font-size:20px}
+.pos{color:var(--in)}.neg{color:var(--out)}
+h2{font-size:15px;margin:24px 0 10px;font-weight:650}
+.cat{margin:0 0 11px}
+.cat .r{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px}
+.cat .r span:last-child{color:var(--mut)}
+.bar{height:8px;border-radius:4px;background:var(--ln);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ac);border-radius:4px}
+.tabs{display:flex;gap:6px;margin-bottom:8px}
+.tabs button{border:1px solid var(--ln);background:var(--sf);border-radius:999px;padding:6px 14px;font-size:14px}
+.tabs button[aria-pressed="true"]{background:var(--ac);border-color:var(--ac);color:#0b0d12}
+.tx{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--ln)}
+.tx .d{flex:1;min-width:0}
+.tx .d b{display:block;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx .d small{color:var(--mut);font-size:13px}
+.tx .v{font-weight:650}
+.tx .x{border:0;background:none;color:var(--mut);font-size:20px;line-height:1;padding:4px 8px}
+.vazio{color:var(--mut);padding:18px 0;text-align:center}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ac);color:#0b0d12;border:0;border-radius:999px;padding:14px 22px;font-weight:650;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+form{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:14px;margin:0 0 16px;display:grid;gap:10px}
+form[hidden]{display:none}
+form label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+form input,form select{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px;font-size:16px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button{border:1px solid var(--ln);background:var(--bg);border-radius:10px;padding:10px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.go{background:var(--ac);color:#0b0d12;border:0;border-radius:10px;padding:12px;font-weight:650}
+.rod{margin-top:26px;color:var(--mut);font-size:13px;display:flex;gap:14px;flex-wrap:wrap}
+.rod button{border:0;background:none;color:var(--ac);padding:0;text-decoration:underline}
+.hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.hd #fxTot{font-size:14px;color:var(--out);font-weight:600}
+.ck{display:flex}.ck input{width:22px;height:22px;accent-color:var(--ac);margin:0}
+.lnk{border:1px dashed var(--ln);background:none;border-radius:10px;padding:10px;width:100%;margin-top:10px;color:var(--ac);font-weight:600}
+#ff{margin-top:10px}
+@media (prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <h1>Meus gastos</h1>
+    <div class="mes"><button id="ant" aria-label="Mês anterior">‹</button><span id="mesTxt"></span><button id="prox" aria-label="Próximo mês">›</button></div>
+  </div>
+
+  <form id="f" hidden>
+    <div class="seg" role="group" aria-label="Tipo">
+      <button type="button" data-t="gasto" aria-pressed="true">Gasto</button>
+      <button type="button" data-t="ganho" aria-pressed="false">Ganho</button>
+    </div>
+    <div class="g2">
+      <label>Valor (R$)<input id="fv" inputmode="decimal" placeholder="0,00" required></label>
+      <label>Data<input id="fd" type="date" required></label>
+    </div>
+    <label>Descrição<input id="fn" placeholder="Ex.: Mercado do mês" required></label>
+    <div class="g2">
+      <label>Categoria<select id="fc"></select></label>
+      <label>Origem<select id="fo"><option>Manual</option><option>C6</option><option>Itaú</option><option>Santander</option></select></label>
+    </div>
+    <button class="go" type="submit">Salvar lançamento</button>
+  </form>
+
+  <section class="saldo">
+    <small>Saldo do mês</small>
+    <b id="saldo"></b>
+  </section>
+  <div class="duo">
+    <div><small>Ganhei</small><b class="pos" id="ganhos"></b></div>
+    <div><small>Gastei</small><b class="neg" id="gastos"></b></div>
+  </div>
+
+  <div class="hd"><h2>Contas fixas</h2><span id="fxTot"></span></div>
+  <div id="fxl"></div>
+  <button class="lnk" id="fxnovo" type="button">+ Conta fixa</button>
+  <form id="ff" hidden>
+    <label>Nome<input id="fxn" placeholder="Ex.: Energia" required></label>
+    <div class="g2">
+      <label>Valor (R$)<input id="fxv" inputmode="decimal" placeholder="0,00" required></label>
+      <label>Vence no dia<input id="fxd" type="number" min="1" max="31" value="10" required></label>
+    </div>
+    <div class="g2">
+      <label>Categoria<select id="fxc"></select></label>
+      <label>Até (opcional)<input id="fxfim" type="month"></label>
+    </div>
+    <button class="go" type="submit">Salvar conta fixa</button>
+  </form>
+
+  <h2>Com o que gastei</h2>
+  <div id="cats"></div>
+
+  <h2>Lançamentos</h2>
+  <div class="tabs" role="group" aria-label="Filtro">
+    <button data-f="todos" aria-pressed="true">Todos</button>
+    <button data-f="gasto" aria-pressed="false">Gastos</button>
+    <button data-f="ganho" aria-pressed="false">Ganhos</button>
+  </div>
+  <div id="lista"></div>
+
+  <div class="rod">
+    <span id="aviso"></span>
+    <button id="limpaEx" hidden>Limpar exemplos</button>
+    <button id="sync">Sincronizar Gmail</button>
+    <span id="gm"></span>
+    <button id="exp">Exportar CSV</button>
+  </div>
+</main>
+<button class="fab" id="novo">+ Lançar</button>
+
+<script>
+const KEY='gastos-v1';
+const CG=['Mercado','Cartões','Contas','Lazer','Academia','Saúde','Farmácia','Luz','Água','Internet','Transporte','Outros'];
+const CR=['Salário','Extra','Outros'];
+const REGRAS=[[/mercad|assa[ií]|carrefour|extra|p[aã]o de/i,'Mercado'],[/farm[aá]c|drogar|raia|pacheco/i,'Farmácia'],[/uber|99|combust|posto|metr[oô]/i,'Transporte'],[/netflix|spotify|ifood|cinema|bar |restaur/i,'Lazer'],[/academia|smart ?fit|gympass/i,'Academia'],[/enel|energia|luz/i,'Luz'],[/sabesp|[aá]gua/i,'Água'],[/vivo|claro|tim |internet/i,'Internet'],[/consulta|exame|cl[ií]nica|hospital/i,'Saúde']];
+let tipo='gasto',filtro='todos',st={tx:[],ex:false};
+let ref=new Date();ref=new Date(ref.getFullYear(),ref.getMonth(),1);
+
+function load(){try{const r=localStorage.getItem(KEY);if(r){st=JSON.parse(r);st.fx=st.fx||[];return}}catch(e){}
+  const h=new Date(),y=h.getFullYear(),m=h.getMonth(),p=(mm,d)=>new Date(y,mm,d).toISOString().slice(0,10);
+  const s=[['ganho','Salário',5200,'Salário','C6',5],['gasto','Aluguel e condomínio',1450,'Contas','Itaú',6],['gasto','Mercado do mês',612.4,'Mercado','C6',8],['gasto','Fatura do cartão',980,'Cartões','Santander',10],['gasto','Academia',119.9,'Academia','Itaú',10],['gasto','Farmácia',74.3,'Farmácia','C6',12],['gasto','Internet',99.9,'Internet','Santander',15],['gasto','Cinema e jantar',186,'Lazer','C6',18],['gasto','Luz',142.7,'Luz','Itaú',20],['ganho','Freela de dados',650,'Extra','Itaú',22]];
+  st={ex:true,tx:[],fx:[]};
+  [m,m-1].forEach((mm,i)=>s.forEach((a,j)=>st.tx.push({id:'ex'+i+j,t:a[0],n:a[1],v:+(a[2]*(i?0.93:1)).toFixed(2),c:a[3],o:a[4],d:p(mm,a[5])})));
+  const pi=p(m-1,1).slice(0,7);
+  st.fx=[{id:'fe',n:'Energia',v:142.7,c:'Luz',dia:20,ini:pi,fim:''},{id:'fi',n:'Internet',v:99.9,c:'Internet',dia:15,ini:pi,fim:''},{id:'ff1',n:'Formatura',v:350,c:'Outros',dia:10,ini:pi,fim:'2027-06'}];
+  st.tx.forEach(t=>{if(t.n==='Luz')t.fx='fe';if(t.n==='Internet')t.fx='fi'});
+  save()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+const $=id=>document.getElementById(id);
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const mk=d=>d.slice(0,7);
+const refKey=()=>ref.getFullYear()+'-'+String(ref.getMonth()+1).padStart(2,'0');
+
+function fillCats(){const c=tipo==='gasto'?CG:CR;$('fc').innerHTML=c.map(x=>'<option>'+x+'</option>').join('')}
+function render(){
+  $('mesTxt').textContent=ref.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+  const mes=st.tx.filter(t=>mk(t.d)===refKey()).sort((a,b)=>b.d.localeCompare(a.d));
+  const g=mes.filter(t=>t.t==='gasto'),r=mes.filter(t=>t.t==='ganho');
+  const tg=g.reduce((s,t)=>s+t.v,0),tr=r.reduce((s,t)=>s+t.v,0),sd=tr-tg;
+  $('saldo').textContent=brl(sd);$('saldo').className=sd<0?'neg':'';
+  $('ganhos').textContent=brl(tr);$('gastos').textContent=brl(tg);
+  const por={};g.forEach(t=>por[t.c]=(por[t.c]||0)+t.v);
+  const ord=Object.entries(por).sort((a,b)=>b[1]-a[1]);
+  $('cats').innerHTML=ord.length?ord.map(([c,v])=>'<div class="cat"><div class="r"><span>'+c+'</span><span>'+brl(v)+' · '+Math.round(v/tg*100)+'%</span></div><div class="bar"><i style="width:'+(v/ord[0][1]*100)+'%"></i></div></div>').join(''):'<div class="vazio">Nenhum gasto neste mês.</div>';
+  const lst=mes.filter(t=>filtro==='todos'||t.t===filtro);
+  $('lista').innerHTML=lst.length?lst.map(t=>'<div class="tx"><div class="d"><b>'+esc(t.n)+'</b><small>'+t.d.split('-').reverse().slice(0,2).join('/')+' · '+t.c+' · '+t.o+'</small></div><span class="v '+(t.t==='ganho'?'pos':'')+'">'+(t.t==='ganho'?'+':'−')+brl(t.v)+'</span><button class="x" data-id="'+t.id+'" aria-label="Apagar">×</button></div>').join(''):'<div class="vazio">Nada por aqui. Toque em “+ Lançar”.</div>';
+  $('limpaEx').hidden=!st.ex;renderFx();
+  $('aviso').textContent=st.ex?'Dados de exemplo.':'Dados salvos só neste aparelho.';
+}
+function ativa(f){const k=refKey();return f.ini<=k&&(!f.fim||f.fim>=k)}
+function renderFx(){const k=refKey(),L=st.fx.filter(ativa).sort((a,b)=>a.dia-b.dia);
+  const pago=f=>st.tx.some(t=>t.fx===f.id&&mk(t.d)===k);
+  const falta=L.filter(f=>!pago(f)).reduce((s,f)=>s+f.v,0);
+  $('fxTot').textContent=L.length?(falta>0?'A pagar: '+brl(falta):'Tudo pago'):'';
+  $('fxl').innerHTML=L.length?L.map(f=>{const p=pago(f);return '<div class="tx"><label class="ck"><input type="checkbox" data-fx="'+f.id+'"'+(p?' checked':'')+' aria-label="Marcar '+esc(f.n)+' como paga"></label><div class="d"><b>'+esc(f.n)+'</b><small>vence dia '+f.dia+(f.fim?' · até '+f.fim.split('-').reverse().join('/'):'')+(p?' · paga':'')+'</small></div><span class="v">'+brl(f.v)+'</span><button class="x" data-fxdel="'+f.id+'" aria-label="Remover conta fixa">×</button></div>'}).join(''):'<div class="vazio">Cadastre energia, internet, parcelas… e marque quando pagar.</div>'}
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+$('ant').onclick=()=>{ref=new Date(ref.getFullYear(),ref.getMonth()-1,1);render()};
+$('prox').onclick=()=>{ref=new Date(ref.getFullYear(),ref.getMonth()+1,1);render()};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{filtro=b.dataset.f;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{tipo=b.dataset.t;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));fillCats()});
+$('novo').onclick=()=>{const f=$('f');f.hidden=!f.hidden;if(!f.hidden){$('fd').value=new Date().toISOString().slice(0,10);fillCats();$('fv').focus();window.scrollTo({top:0})}};
+$('fn').addEventListener('input',()=>{if(tipo!=='gasto')return;const h=REGRAS.find(r=>r[0].test($('fn').value));if(h)$('fc').value=h[1]});
+$('f').onsubmit=e=>{e.preventDefault();
+  const v=parseFloat($('fv').value.replace(/\./g,'').replace(',','.'));
+  if(!(v>0)){$('fv').setCustomValidity('Digite um valor maior que zero.');$('fv').reportValidity();return}
+  $('fv').setCustomValidity('');
+  if(st.ex){st.tx=[];st.fx=[];st.ex=false}
+  st.tx.push({id:'t'+Date.now(),t:tipo,n:$('fn').value.trim(),v:v,c:$('fc').value,o:$('fo').value,d:$('fd').value});
+  save();const d=new Date($('fd').value+'T12:00');ref=new Date(d.getFullYear(),d.getMonth(),1);
+  $('f').reset();$('f').hidden=true;render()};
+$('lista').onclick=e=>{const id=e.target.dataset&&e.target.dataset.id;if(!id)return;st.tx=st.tx.filter(t=>t.id!==id);save();render()};
+$('limpaEx').onclick=()=>{st={tx:[],fx:[],ex:false};save();render()};
+$('exp').onclick=()=>{const l=['data;tipo;valor;categoria;origem;descricao'].concat(st.tx.map(t=>[t.d,t.t,String(t.v).replace('.',','),t.c,t.o,'"'+t.n.replace(/"/g,'""')+'"'].join(';')));
+  const u=URL.createObjectURL(new Blob(['\ufeff'+l.join('\n')],{type:'text/csv'}));const a=document.createElement('a');a.href=u;a.download='gastos.csv';a.click()};
+$('fxc').innerHTML=CG.map(x=>'<option>'+x+'</option>').join('');
+$('fxnovo').onclick=()=>{const f=$('ff');f.hidden=!f.hidden;if(!f.hidden)$('fxn').focus()};
+$('ff').onsubmit=e=>{e.preventDefault();
+  const v=parseFloat($('fxv').value.replace(/\./g,'').replace(',','.'));
+  if(!(v>0)){$('fxv').setCustomValidity('Digite um valor maior que zero.');$('fxv').reportValidity();return}
+  $('fxv').setCustomValidity('');
+  if(st.ex){st.tx=[];st.fx=[];st.ex=false}
+  st.fx.push({id:'f'+Date.now(),n:$('fxn').value.trim(),v:v,c:$('fxc').value,dia:Math.min(31,Math.max(1,parseInt($('fxd').value)||1)),ini:refKey(),fim:$('fxfim').value||''});
+  save();$('ff').reset();$('ff').hidden=true;render()};
+$('fxl').onchange=e=>{const id=e.target.dataset.fx;if(!id)return;const f=st.fx.find(x=>x.id===id),k=refKey();
+  if(e.target.checked){const last=new Date(ref.getFullYear(),ref.getMonth()+1,0).getDate();
+    st.tx.push({id:'p'+Date.now(),t:'gasto',n:f.n,v:f.v,c:f.c,o:'Manual',d:k+'-'+String(Math.min(f.dia,last)).padStart(2,'0'),fx:f.id})}
+  else st.tx=st.tx.filter(t=>!(t.fx===id&&mk(t.d)===k));
+  save();render()};
+$('fxl').onclick=e=>{const id=e.target.dataset&&e.target.dataset.fxdel;if(!id)return;st.fx=st.fx.filter(x=>x.id!==id);save();render()};
+const CLIENT_ID='COLE_AQUI_O_SEU_CLIENT_ID.apps.googleusercontent.com';
+const REMET='c6bank.com.br OR itau.com.br OR itau-unibanco.com.br OR santander.com.br OR santander.com';
+const OKW=/(compra|aprovad|d[eé]bito|pagamento|pix|fatura|recebeu|recebido|cr[eé]dito|sal[aá]rio)/i;
+function gmMsg(t){$('gm').textContent=t}
+function b64(s){try{return decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))))}catch(e){return ''}}
+function corpo(p){let t='',h='';(function w(x){const d=x.body&&x.body.data;if(d&&x.mimeType==='text/plain')t+=' '+b64(d);else if(d&&x.mimeType==='text/html')h+=' '+b64(d).replace(/<[^>]+>/g,' ');(x.parts||[]).forEach(w)})(p);return (t||h).replace(/&nbsp;/g,' ').replace(/\s+/g,' ')}
+function parseMsg(m){
+  const H=n=>((m.payload.headers||[]).find(x=>x.name.toLowerCase()===n)||{}).value||'';
+  const from=H('from').toLowerCase(),subj=H('subject'),txt=subj+' '+corpo(m.payload);
+  const banco=from.includes('c6')?'C6':from.includes('itau')?'Itaú':from.includes('santander')?'Santander':null;
+  if(!banco||!OKW.test(txt))return null;
+  const mv=txt.match(/R\$\s?([\d.]*\d,\d{2})/);if(!mv)return null;
+  const v=parseFloat(mv[1].replace(/\./g,'').replace(',','.'));if(!(v>0))return null;
+  const ganho=/(pix recebido|voc[eê] recebeu|recebeu um pix|cr[eé]dito em conta|sal[aá]rio|transfer[eê]ncia recebida)/i.test(txt);
+  const mn=txt.match(/(?:compra (?:aprovada )?(?:em|no|na)|pagamento (?:em|no|na|para)|estabelecimento:?|para)\s+([A-Z0-9][A-Za-z0-9À-ú *.&'-]{2,28})/);
+  const n=(mn?mn[1]:subj).trim().replace(/\s+/g,' ').slice(0,40)||'Lançamento '+banco;
+  const dt=new Date(H('date')||Date.now());
+  const d=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+  const t=ganho?'ganho':'gasto',h=REGRAS.find(r=>r[0].test(n));
+  return {id:'g'+m.id,t:t,n:n,v:v,c:t==='ganho'?'Extra':(h?h[1]:'Outros'),o:banco,d:d};
+}
+async function sync(tok){
+  const A={headers:{Authorization:'Bearer '+tok}};
+  try{
+    const ini=new Date(Date.now()-60*864e5),q='from:('+REMET+') after:'+ini.getFullYear()+'/'+(ini.getMonth()+1)+'/'+ini.getDate();
+    gmMsg('Buscando e-mails…');
+    const r=await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=100&q='+encodeURIComponent(q),A);
+    if(!r.ok)throw new Error('Gmail '+r.status);
+    const ids=((await r.json()).messages||[]).map(x=>x.id);
+    st.vistos=st.vistos||[];
+    const novos=ids.filter(i=>!st.vistos.includes(i));
+    let n=0;
+    for(const id of novos){
+      const mr=await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/'+id+'?format=full',A);
+      if(!mr.ok)continue;
+      const t=parseMsg(await mr.json());
+      st.vistos.push(id);
+      if(t){if(st.ex){st.tx=[];st.fx=[];st.ex=false}st.tx.push(t);n++}
+      gmMsg('Lendo… '+st.vistos.length);
+    }
+    save();render();gmMsg(n+' lançamento(s) novo(s) importado(s).');
+  }catch(e){gmMsg('Erro ao ler o Gmail: '+e.message)}
+}
+function conectar(){
+  if(CLIENT_ID.indexOf('COLE_AQUI')===0){gmMsg('Falta colar o Client ID no código.');return}
+  if(!window.google||!google.accounts){gmMsg('A biblioteca do Google não carregou. Tente de novo.');return}
+  google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:'https://www.googleapis.com/auth/gmail.readonly',callback:r=>{r.access_token?sync(r.access_token):gmMsg('Conexão cancelada.')}}).requestAccessToken();
+}
+$('sync').onclick=conectar;
+load();fillCats();render();
+</script>
+</body>
+</html>
